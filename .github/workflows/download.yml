@@ -1,9 +1,9 @@
-# Keeps the one-click download in the README on the latest version of the fixer.
+# Keeps the one-click downloads on the latest version. The homepage is offered as tf2_demo_fixer.html.
 name: Update download
 on:
   push:
     branches: [main]
-    paths: [pov_demo_fixer.html, .github/workflows/download.yml]
+    paths: [index.html, pov_demo_fixer.html, .github/workflows/download.yml]
 permissions:
   contents: write
 concurrency: download
@@ -16,4 +16,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view fixer >/dev/null 2>&1 || gh release create fixer --latest --title "TF2 POV demo fixer" --notes "Download pov_demo_fixer.html below, open it in your browser and drop in a POV demo. This download is always the latest version."
-          gh release upload fixer pov_demo_fixer.html --clobber
+          cp index.html tf2_demo_fixer.html
+          gh release edit fixer --title "TF2 demo fixer" --notes "Download tf2_demo_fixer.html below, open it in your browser and drop in a demo. pov_demo_fixer.html is the smaller version that only fixes stutter. Both are always the latest version."
+          gh release upload fixer tf2_demo_fixer.html pov_demo_fixer.html --clobber

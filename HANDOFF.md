@@ -1,6 +1,7 @@
 # TF2 demo fixer: handoff
 
-You need two files: this one and `tf2_demo_fixer.html`. The HTML is the whole project. There is no build step, no
+You need two files: this one and `index.html`. It is the homepage of the website, and people who download it get the same file
+named `tf2_demo_fixer.html`. The HTML is the whole project. There is no build step, no
 library and no other source. Edit it, reload the browser, done.
 
 The page does three separate things to a TF2 demo, each with its own checkbox. The first two are on by default:
@@ -175,7 +176,7 @@ Save this next to the HTML. It needs Node and nothing else.
 // node check.js about IN.dem                date, build, map and commands of a demo
 // node check.js maps TF_MAPS_FOLDER         print a new MAPS_NOW list
 const fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, 'tf2_demo_fixer.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const start = html.indexOf('<script id="core">') + 18;
 const core = new Function(html.slice(start, html.indexOf('</script>', start)) +
   ';return { fixDemo, fixLoading, readEntries, readTables, readHeader, describe }')();

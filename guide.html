@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Built by a script from the guide and pov_demo_fixer.html. The rule below stops this page sending demos anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Fixing stutter in TF2 POV demos</title><meta name="description" content="Repair stuttering Team Fortress 2 POV demos in your browser. Nothing to install, and your demo never leaves your computer."><link rel="canonical" href="https://kindredtf.github.io/tf2-pov-demo-fix/guide.html"><link rel="icon" href="data:,">
+<meta property="og:type" content="website"><meta property="og:title" content="Fixing stutter in TF2 POV demos"><meta property="og:description" content="Repair stuttering Team Fortress 2 POV demos in your browser. Nothing to install, and your demo never leaves your computer."><meta property="og:url" content="https://kindredtf.github.io/tf2-pov-demo-fix/guide.html"><meta property="og:image" content="https://kindredtf.github.io/tf2-pov-demo-fix/clips/running.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1917);--ink:light-dark(#2a2320,#f1e8dc);--soft:light-dark(#f1ece4,#2c2623);--link:light-dark(#275d7d,#8fc3df);--red:#8f2f25}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Arial,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff}header>div,main{max-width:820px;margin:auto;padding:32px 20px}header p{margin:0}header .full{margin-top:14px}header a{color:#fff;font-weight:700}header a:focus-visible{outline-color:#fff}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 12px}h2{font-size:27px;line-height:1.2;margin:48px 0 12px}h3{font-size:20px;margin:32px 0 8px}
+p,li{max-width:68ch}li{margin:8px 0}ul,ol{padding-left:26px}a{color:var(--link)}
+#drop{display:block;border:3px dashed var(--red);border-radius:12px;background:var(--soft);padding:48px 20px;text-align:center;cursor:pointer;font-size:20px;font-weight:700}
+#drop small{display:block;font-weight:400;font-size:16px;margin-top:6px}#drop.over{background:var(--red);color:#fff}
+#file{position:absolute;opacity:0;width:1px;height:1px}#file:focus-visible+#drop,:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.job{background:var(--soft);border-radius:8px;padding:16px;margin-top:16px;overflow-wrap:anywhere}.job p{margin:6px 0}.bad{border-left:6px solid var(--red)}
+.save{display:inline-block;background:var(--red);color:#fff;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:6px;margin:8px 0}
+details{margin-top:12px}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}input[type=number]{font:inherit;width:9em;padding:8px;margin:0 16px 8px 6px}
+figure{margin:28px 0 0}video{width:100%;display:block;aspect-ratio:32/9;background:#000}figcaption{font-size:15px;margin-top:10px}
+.graph{background:var(--red);color:#fff;padding:20px;border-radius:8px;margin-bottom:20px}svg{width:100%;height:190px;display:block}polyline{fill:none;vector-effect:non-scaling-stroke;stroke-width:2}.o{stroke:#f0b49c}.r{stroke:#fff;stroke-width:5}.ko{color:#ffc9b5}
+table{width:100%;border-collapse:collapse;margin:20px 0}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}td:last-child{font-weight:600}
+code{font:14px/1.5 Consolas,monospace;background:var(--soft);padding:1px 4px;overflow-wrap:anywhere}pre{overflow-x:auto;background:var(--soft);padding:16px;margin:0}pre code{padding:0;overflow-wrap:normal}
+.code{margin:16px 0}button{font:600 15px Arial,sans-serif;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);border:0;padding:0 18px}
+</style></head><body>
+<header><div><h1>Fixing stutter in TF2 POV demos</h1><p>A guide, and a small fixer that only repairs stutter. Everything happens on your computer: nothing is uploaded, and your original demo is never changed.</p><p class="full"><a href="https://kindredtf.github.io/tf2-pov-demo-fix/">Open the full demo fixer</a>. It also makes old demos load and removes recorded commands.</p></div></header>
+<main>
+<input type="file" id="file" accept=".dem" multiple><label for="file" id="drop">Drop your demo here<small>or click to choose a .dem file</small></label>
+<details><summary>Repair only part of a demo</summary><p>Leave these empty to repair the whole demo. Start about 1,000 ticks before the part you want. The repaired copy ends at the end tick.</p>
+<label>Start tick<input type="number" id="lo" min="0"></label><label>End tick<input type="number" id="hi" min="1"></label></details>
+<div id="jobs" aria-live="polite"></div>
+<h2>How to use it</h2>
+<ol><li><strong>Drop your demo in the box above.</strong> Demos are <code>.dem</code> files, usually in <code>Steam\steamapps\common\Team Fortress 2\tf</code> or the <code>demos</code> folder inside it. You can drop several at once.</li>
+<li><strong>Click the Save button.</strong> The repaired copy has <code>_repaired</code> added to its name. Move it into your <code>tf</code> folder.</li>
+<li><strong>Watch it in TF2.</strong> Open the console and type <code>playdemo</code> followed by its name, for example <code>playdemo mydemo_repaired</code>.</li></ol>
+<p>Want to use it offline? <a href="https://github.com/kindredtf/tf2-pov-demo-fix/releases/latest/download/pov_demo_fixer.html">Download the fixer</a> and open the file in your browser. It works the same way.</p>
+<h2>Stutter repair, before and after</h2>
+<p>The original is on the left and the repaired demo is on the right, both at normal speed.</p>
+<figure class="clip"><video src="clips/running.mp4" poster="clips/running.jpg" controls muted loop playsinline preload="metadata" aria-label="Running and turning: original on the left, repaired on the right"></video><figcaption>Running and turning</figcaption></figure>
+<figure class="clip"><video src="clips/slow-game.mp4" poster="clips/slow-game.jpg" controls muted loop playsinline preload="metadata" aria-label="A demo recorded while the player&#x27;s game was running slowly: original on the left, repaired on the right"></video><figcaption>A demo recorded while the player's game was running slowly</figcaption></figure>
+<figure class="clip"><video src="clips/weapon-switch.mp4" poster="clips/weapon-switch.jpg" controls muted loop playsinline preload="metadata" aria-label="First-person arms during a weapon switch: original on the left, repaired on the right"></video><figcaption>First-person arms during a weapon switch</figcaption></figure>
+<h2>Does your demo have the stutter problem?</h2>
+<ul><li>Your own view stalls and lurches, most visibly when you run in a straight line.</li><li>It still happens when you render with <code>host_framerate</code> or HLAE, and a higher frame rate does not help.</li><li>It is a POV demo, recorded with <code>record</code> or by TF2's automatic demo recording. For SourceTV demos, see the note near the end.</li></ul>
+<h2>If something goes wrong</h2>
+<ul><li><strong>Dropping a demo does nothing:</strong> click the box and choose the file instead. If that fails too, update your browser.</li>
+<li><strong>"This is a SourceTV demo":</strong> only POV demos can have their stutter repaired. See the note near the end.</li>
+<li><strong>"This is not a TF2 demo this tool understands", or TF2 says "CreateDecoders failed":</strong> your demo is probably too old. Use the <a href="https://kindredtf.github.io/tf2-pov-demo-fix/">full demo fixer</a>, which makes old demos load and fixes stutter too.</li>
+<li><strong>"The server clock restarts or jumps":</strong> enter start and end ticks to repair the parts before and after that point separately.</li></ul>
+<h2>Prefer Python?</h2>
+<p><a href="https://github.com/kindredtf/tf2-pov-demo-fix/blob/main/pov_demo_retime.py">pov_demo_retime.py</a> makes the same stutter repair. It cannot fix old demos that fail to load. It needs Python 3 and NumPy (<code>py -m pip install numpy</code>). On Windows you can drag a demo onto it, or run it from a command window:</p>
+<div class="code"><button type="button" id="copy2">Copy</button><pre><code>py pov_demo_retime.py mydemo.dem
+py pov_demo_retime.py input.dem output.dem 115000 117500</code></pre></div>
+<p>The second line repairs only the ticks you choose. Start about 1,000 ticks before the part you want. Add <code>--raw</code> to make a trimmed copy with no repair, for a fair before and after.</p>
+<h2>Latest update, 31 December 2026</h2>
+<ul><li><strong>Old demos load again.</strong> Demos from October 2007 to July 2023 can be fixed, POV and SourceTV.</li><li><strong>Recorded commands can be removed.</strong> This does what <a href="https://github.com/eisbaer66/PurgeDemoCommands">PurgeDemoCommands</a> by Pazer and eisbaer66 does.</li><li><strong>More information.</strong> Each demo shows its recording date and a log, with a warning if its map has changed.</li><li><strong>Easier with many demos.</strong> Drop whole folders and save everything at once.</li><li><strong>Same stutter repair.</strong> On all 16 POV demos we compared, the result was identical to the 30 December version.</li></ul>
+<p>These were added by <a href="https://github.com/kindredtf/tf2-pov-demo-fix/pull/1">Thespikedballofdoom</a>.</p>
+<h3>Update, 30 December 2026</h3>
+<p>These are changes to the stutter repair:</p>
+<ul><li><strong>Nothing to install.</strong> The repair became a web page. Its result matched the Python script's on all 13 POV demos we tried.</li><li><strong>Respawns on time.</strong> In one demo, the last version showed some respawns one update late.</li><li><strong>Smoother turning.</strong> Each stored input holds your exact aim, so the script now places your aim by input number. On one demo, the largest sudden change in turning speed fell from 26° to 10° per frame.</li><li><strong>Smoother first-person arms.</strong> Inputs now land one per tick 97–100% of the time in the four demos we tested. The last version managed as little as 32%.</li><li><strong>Damaged demos.</strong> A corrupt server clock value is ignored. If the clock restarts, the script stops and tells you where, instead of making a broken demo.</li><li><strong>Missing movement.</strong> It tells you where nothing was recorded, because movement there is only an estimate.</li><li><strong>Faster.</strong> A 38-minute demo takes about half a second to repair in the browser.</li></ul>
+<p>If you repaired a demo with a version from before 30 December, repair the original demo again, not the repaired copy.</p>
+<h2>What the stutter repair changed in our test</h2>
+<table><thead><tr><th>20 seconds at 60 fps, first demo</th><th>Original</th><th>Repaired</th></tr></thead><tbody><tr><td>Stalls</td><td>142</td><td>0</td></tr><tr><td>Sudden forward jumps</td><td>208</td><td>0</td></tr><tr><td>Game time between frames</td><td>1.6–31.7 ms</td><td>16.5–16.7 ms</td></tr><tr><td>Vertical jolts</td><td>57</td><td>22</td></tr></tbody></table>
+<p>Turning measured about the same as before.</p>
+<p>Those numbers are from the first version of the script. We tested the newest version on three demos from other players, with no manual changes:</p>
+<table><thead><tr><th>Original → repaired, at 60 fps</th><th>Stalls</th><th>Sudden jumps</th><th>Freezes in the arm area</th></tr></thead><tbody><tr><td>Running and fighting, 16 seconds</td><td>79 → 1</td><td>161 → 0</td><td>17 → 0</td></tr><tr><td>Slow game, 15 seconds</td><td>77 → 0</td><td>198 → 0</td><td>60 → 0</td></tr><tr><td>Update only every 3–4 ticks, 12 seconds</td><td>12 → 1</td><td>0 → 0</td><td>5 → 0</td></tr></tbody></table>
+<p>Stalls and jumps are horizontal movement only. The remaining vertical jolts are the main thing left to solve. Several line up with what looks like crouching in mid-air, but we have not confirmed that.</p>
+<h2>Why POV demos stutter</h2>
+<figure class="graph"><svg viewBox="0 0 900 200" preserveAspectRatio="none" role="img" aria-label="Camera distance per frame. The original swings between zero and about ten units; the repaired demo is a flat line at four."><polyline class="o" points="0.0,190.0 10.1,147.9 20.2,112.3 30.3,106.5 40.4,141.0 50.5,164.0 60.6,171.8 70.7,172.7 80.8,72.0 90.9,138.0 101.0,138.0 111.1,138.0 121.2,169.5 131.3,116.7 141.4,128.1 151.5,91.6 161.6,164.0 171.7,164.0 181.8,164.0 191.9,70.5 202.0,164.0 212.1,179.7 222.2,78.1 232.3,164.0 242.4,93.9 252.5,190.0 262.6,179.3 272.7,52.3 282.8,164.0 292.9,151.0 303.0,169.5 313.1,190.0 323.2,106.4 333.3,86.1 343.4,96.9 353.5,179.3 363.6,138.0 373.7,138.0 383.8,138.0 393.9,169.5 404.0,135.0 414.1,112.0 424.2,88.9 434.3,164.0 444.4,158.7 454.5,138.0 464.6,138.0 474.7,164.3 484.8,96.4 494.9,190.0 505.0,148.1 515.1,91.2 525.2,143.5 535.3,168.7 545.4,117.7 555.5,147.9 565.6,112.3 575.7,138.0 585.8,109.5 595.9,164.0 606.0,140.6 616.1,164.0 626.2,158.7 636.3,52.6 646.4,164.0 656.5,150.9 666.6,138.0 676.7,138.0 686.8,138.0 696.9,138.0 707.0,138.0 717.1,148.7 727.2,88.5 737.3,164.0 747.4,130.3 757.5,158.5 767.6,138.0 777.7,179.9 787.8,96.4 797.9,96.4 808.0,190.0 818.1,158.3 828.2,107.1 838.3,138.0 848.4,153.7 858.5,164.0 868.6,91.3 878.7,166.5 888.8,161.3 898.9,55.2"/><polyline class="r" points="0.0,138.1 10.1,138.1 20.2,138.0 30.3,138.0 40.4,138.0 50.5,138.0 60.6,138.0 70.7,138.0 80.8,138.0 90.9,138.0 101.0,138.0 111.1,138.0 121.2,138.0 131.3,138.0 141.4,138.1 151.5,138.1 161.6,138.1 171.7,138.0 181.8,138.0 191.9,138.0 202.0,138.0 212.1,138.0 222.2,138.0 232.3,138.0 242.4,138.0 252.5,138.0 262.6,138.0 272.7,138.0 282.8,138.0 292.9,138.0 303.0,138.3 313.1,138.1 323.2,138.1 333.3,138.1 343.4,138.0 353.5,138.0 363.6,138.0 373.7,138.0 383.8,138.0 393.9,138.0 404.0,138.0 414.1,138.0 424.2,138.0 434.3,138.0 444.4,138.0 454.5,138.0 464.6,138.0 474.7,138.0 484.8,138.0 494.9,138.0 505.0,138.0 515.1,138.0 525.2,138.0 535.3,138.1 545.4,138.0 555.5,138.1 565.6,138.0 575.7,138.0 585.8,138.0 595.9,138.0 606.0,138.0 616.1,138.0 626.2,138.0 636.3,138.1 646.4,138.0 656.5,138.1 666.6,138.0 676.7,138.0 686.8,138.0 696.9,138.0 707.0,138.0 717.1,138.0 727.2,138.0 737.3,138.0 747.4,138.0 757.5,138.0 767.6,138.0 777.7,138.0 787.8,138.0 797.9,138.0 808.0,138.0 818.1,138.0 828.2,138.0 838.3,138.0 848.4,138.0 858.5,138.0 868.6,138.0 878.7,138.0 888.8,138.0 898.9,138.0"/></svg>
+<figcaption><b class="ko">Original</b> swings from 0 to 10 units per frame. <b class="kr">Repaired</b> holds at 4. Camera movement over 1.5 seconds of steady running in our first POV demo.</figcaption></figure>
+<p>Our first demo had received the server's updates in steady order, but saved them with uneven tick numbers. Playback then ran two updates at once, followed by a gap. Because the fault is in the file, a higher frame rate cannot remove it.</p>
+<p>The script repairs four things:</p>
+<ul><li><strong>Packet timing.</strong> Each packet's demo tick wobbled by one against the server tick stored inside it. We renumber packets from the server tick.</li><li><strong>Your position.</strong> It followed the last command the server had acknowledged. When that number repeated, the view stalled; when it skipped one, the view moved twice as far. We place positions back on that command count.</li><li><strong>Your aim.</strong> The demo stores it twice, as <code>viewAngles</code> and <code>localViewAngles</code>. Both must be repaired. The second always matched the newest stored input exactly, so we place aim by input number and carry view shake over separately.</li><li><strong>Your inputs.</strong> They sit between the packets, one per tick. They are numbered without gaps, so we put them back one per tick. If they bunch up, the first-person arms stutter.</li></ul>
+<h2>Check that it worked</h2>
+<p>Do not rely on your eyes alone. HLAE can save the camera position for every frame:</p>
+<div class="code"><button type="button" id="copy3">Copy</button><pre><code>mirv_camio export start &quot;C:\path\camera.cam&quot;
+mirv_camio export end</code></pre></div>
+<p>Compare the distance moved between frames. We counted a stall when a frame moved less than 40% as far as both of its neighbours, and a jump when it moved more than 160% as far as both. Change one thing at a time and record the same ticks each time.</p>
+<h2>Recording tips</h2>
+<ul><li><strong>Class configs can change interpolation during a demo.</strong> Ours replaced the values we had set. Print <code>cl_interp</code> and <code>cl_interp_ratio</code> during the recording, not before it.</li><li><strong>Fast-forwarding too hard can crash the game.</strong> <code>demo_timescale 40</code> worked every time. At 150, TF2 ran out of memory in our one attempt.</li><li><strong><code>demo_gototick</code> looped in our scripted recordings.</strong> Fast-forwarding from the start was reliable.</li><li><strong>Stay safe with HLAE.</strong> Always launch with <code>-insecure</code>, use it only for demos, and never join a VAC-protected server with it running. Close TF2 completely before you play normally. Work on copies of your demos and back up your <code>cfg</code> folder.</li></ul>
+<h2>Help test this</h2>
+<p>We would like results from old demos that now load, and from other POV demos, especially ones from different players and servers. Useful details are the text the fixer shows when it finishes, a before and after clip, and whether other players look smoother too. We have not measured other players' movement yet.</p>
+<h2>A side note on SourceTV demos</h2>
+<p>The fixer can make an old SourceTV demo load, but it does not repair stutter in one. We found a separate cause of jitter there, in one demo: a scripted camera that moves once per tick. It holds still between ticks while the player keeps moving, so the player appears to snap backwards. There are two ways around it.</p>
+<h3>Option 1: keep one frame per tick</h3>
+<p>TF2 runs at about 66.67 ticks per second. If you capture at 60 fps, the frames drift in and out of step with the camera, and every so often the player snaps. If you keep exactly one frame per tick, every frame catches the camera at the same point in its step.</p>
+<table><thead><tr><th>Same scripted side camera</th><th>Large player jumps between frames</th></tr></thead><tbody><tr><td>60 fps</td><td>12 of 94</td></tr><tr><td>66.67 fps, one frame per tick</td><td>2 of 104</td></tr><tr><td>133.33 fps, every frame kept</td><td>130 of 209</td></tr><tr><td>133.33 fps, every 2nd frame kept</td><td>1–2 of 104</td></tr></tbody></table>
+<p>We counted a large jump when the player moved 10 pixels or more sideways between frames, measured at 640×360. At 66.67 fps, the last two came down to 0 of 104 when we also smoothed the camera path and filled in its missing positions.</p>
+<p><strong>A multiple of the tick rate is not enough by itself.</strong> You also have to drop the frames in between. In a shorter test at 466.67 fps (7 × the tick rate), the player snapped 40 times in 40 ticks with every frame kept, and 0 times with every 7th frame kept. At 480 fps, which is not a multiple, keeping every 8th frame still left 4 snaps.</p>
+<ul><li>Set <code>host_framerate 66.666667</code> before you record. That is the simplest version.</li><li>For a 60 fps video, play those frames at 60 fps. That runs at 90% speed, so slow the audio to match. Converting to 60 fps at full speed means dropping or blending frames, which can bring uneven motion back.</li><li>This hides the camera's steps; it does not add new camera positions. For smooth slow motion, use option 2.</li></ul>
+<p>We measured this on a side-on tracking shot. We also recorded chase, low, overhead and landing shots at 66.67 fps, but did not measure those separately. We have not tested whether it helps POV demos.</p>
+<h3>Option 2: use an HLAE camera path</h3>
+<p>An HLAE camera path works out a new position for every frame, so it works at any frame rate. On the same 40 ticks at 480 fps it had 0 snaps, against 40 for the scripted camera, with <code>cl_interp</code> at both 0.015 and 0.030.</p>
+<ul><li>Use HLAE 2.189 or newer. In its Custom Loader, choose <code>AfxHookSource.dll</code> from the <code>x64</code> folder and <code>tf_win64.exe</code>.</li><li>Switch to free camera with <code>spec_autodirector 0; spec_mode 6</code>, then use <code>mirv_campath load</code> and <code>mirv_campath enabled 1</code>.</li><li>If a script generates your path, keep decimal positions. Keyframe time is the server tick × 0.015. The server tick is the demo tick plus an offset that differs per demo; <code>mirv_campath print</code> shows the current tick and game time so you can work it out.</li></ul>
+<p>Everything here was tested in December 2026 on 64-bit TF2 with HLAE 2.194.0: <a href="https://github.com/advancedfx/advancedfx">github.com/advancedfx/advancedfx</a></p>
+<p><a href="https://github.com/kindredtf/tf2-pov-demo-fix">Source code on GitHub</a></p>
+</main>
+<script>
+// Same repair as pov_demo_retime.py. Give it the demo's bytes; get back {out: Uint8Array, notes: [text]}.
+function repairDemo(data,LO=0,HI=2**31-2){
+ const fail=m=>{throw new Error(m)},V=new DataView(data.buffer,data.byteOffset,data.byteLength),i32=o=>V.getInt32(o,true),f32=o=>V.getFloat32(o,true),N=data.length;
+ const str=(o,n)=>String.fromCharCode(...data.subarray(o,o+n));
+ if(N<1072||str(0,8)!=='HL2DEMO\0'||i32(8)!==3||i32(12)!==24)fail('This is not a TF2 demo this tool understands.');
+ if(str(276,8)==='SourceTV')fail('This is a SourceTV demo. The repair is only for POV demos.');
+
+ // --- small maths helpers ---
+ const wrap=a=>{a=(a+180)%360;return(a<0?a+360:a)-180};
+ const round=x=>{const f=Math.floor(x),d=x-f;return d<.5?f:d>.5?f+1:f%2?f+1:f};
+ const median=a=>{const s=Float64Array.from(a).sort(),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+ const right=(a,x)=>{let l=0,h=a.length;while(l<h){const m=(l+h)>>1;if(a[m]<=x)l=m+1;else h=m}return l}; // how many are <= x
+ const left=(a,x)=>{let l=0,h=a.length;while(l<h){const m=(l+h)>>1;if(a[m]<x)l=m+1;else h=m}return l}; // how many are < x
+ const interp=(x,xp,fp)=>{const n=xp.length;if(x>=xp[n-1])return fp[n-1];if(x<xp[0])return fp[0];const j=right(xp,x)-1;return(fp[j+1]-fp[j])/(xp[j+1]-xp[j])*(x-xp[j])+fp[j]};
+ const cummax=a=>{let m=-Infinity;return a.map(x=>m=Math.max(m,x))};
+ const unwrap=a=>{let c=0,r=[a[0]];for(let i=1;i<a.length;i++){const d=a[i]-a[i-1];if(Math.abs(d)>=180){let m=wrap(d);if(m===-180&&d>0)m=180;c+=m-d}r.push(a[i]+c)}return r};
+ const W=Array.from({length:201},(_,i)=>.5-.5*Math.cos(2*Math.PI*(i+1)/202)),WS=W.reduce((a,b)=>a+b,0);
+ const smooth=a=>{const n=a.length,r=new Float64Array(n);for(let i=0;i<n;i++){let s=0;for(let j=0;j<201;j++)s+=W[j]*a[Math.min(n-1,Math.max(0,i+j-100))];r[i]=s/WS}return r}; // slow drift only, about 3 seconds wide
+ const pick=(a,keep)=>a.filter((_,i)=>keep[i]);
+
+ // --- read the demo: C holds {c: type, t: tick, a: start, b: end} (2 = packet, 5 = player input) ---
+ const C=[];let o=1072,sync=-1,end=0;
+ while(o<N){
+  const c=data[o];if(c===7||o+5>N)break;
+  const t=i32(o+1);if(sync>=0&&t>HI)break; // setup entries before the sync marker (3) keep old tick numbers
+  const h=o+5+(c===1||c===2?84:c===5?4:0);if(c!==3&&h+4>N)break;
+  const e=c===3?h:h+4+i32(h);if(e>N||e<=o)break; // cut off mid-entry, for example by a crash
+  if(c===3&&sync<0)sync=C.length;
+  if(sync>=0)end=Math.max(end,t);
+  C.push({c,t,a:o,b:e});o=e}
+ if(sync<0)fail('This demo has no gameplay in it.');
+ HI=Math.min(HI,end);const notes=[];
+ const P=[],U=[];C.forEach((x,k)=>{if(k>sync){if(x.c===2&&x.t>=LO)P.push(k);if(x.c===5)U.push(k)}});
+ if(P.length<30)fail(`Only ${P.length} updates found between ticks ${LO} and ${HI}. The demo ends at tick ${end}; choose a range inside it.`);
+ const old=P.map(k=>C[k].t),n=P.length,at=P.map(k=>C[k].a);
+
+ // --- even clock: the server tick stored inside each packet ---
+ let st=[];P.forEach((k,i)=>{const d=C[k].a+93;if(C[k].b-d<9)return;const v=V.getUint32(d,true);if((v&63)===3)st.push([i,(v>>>6)+(data[d+4]&63)*2**26])});
+ if(st.length<n/2)fail('The server clock in this demo could not be read, so it cannot be repaired.');
+ const bad=st.map((s,j)=>j>0&&j<st.length-1&&st[j-1][1]<=st[j+1][1]&&!(st[j-1][1]<=s[1]&&s[1]<=st[j+1][1])),nb=bad.filter(Boolean).length;
+ if(nb){notes.push(`Ignored ${nb} damaged server clock value(s).`);st=st.filter((_,j)=>!bad[j])}
+ for(let j=1;j<st.length;j++){const d=st[j][1]-st[j-1][1];if(d<0||Math.abs(d-(old[st[j][0]]-old[st[j-1][0]]))>300)fail(`The server clock restarts or jumps at about tick ${old[st[j][0]]}. Repair the parts before and after it separately.`)}
+ const si=st.map(s=>s[0]),sv=st.map(s=>s[1]),srv=old.map((_,i)=>round(interp(i,si,sv))),off=Math.trunc(median(srv.map((s,i)=>s-old[i])));
+ let floor=0;if(P[0]>sync+1){floor=-Infinity;for(let k=sync+1;k<P[0];k++)floor=Math.max(floor,C[k].t)}
+ const now=cummax(srv.map(s=>s-off)).map(x=>Math.max(x,floor));
+
+ const col=j=>at.map(a=>f32(a+9+4*j)),org=[0,1,2].map(col),view=[3,4,5].map(col),loc=[6,7,8].map(col);
+ // --- position belongs to the player's last acknowledged command (a repeated ack = repeated position,
+ // a +2 ack = double step), so resample it over ack number on a slowly drifting offset ---
+ const ack=at.map(a=>i32(a+85));
+ for(let i=1;i<n;i++)if(ack[i]<ack[i-1])fail(`The command count restarts at about tick ${old[i]}. Repair the parts before and after it separately.`);
+ const track=x=>{const s=smooth(now.map((v,i)=>v-x[i]));return cummax(now.map((v,i)=>v-s[i])).map(v=>Math.round(v*1e6)/1e6)} // rounded so a respawn exactly on a tick stays on it;
+ const want=track(ack),g=ack.map((a,i)=>!i||a>ack[i-1]),ga=pick(ack,g),go=org.map(a=>pick(a,g)),cuts=[];
+ for(let i=1;i<ga.length;i++)if(Math.sqrt((go[0][i]-go[0][i-1])**2+(go[1][i]-go[1][i-1])**2+(go[2][i]-go[2][i-1])**2)/(ga[i]-ga[i-1])>100)cuts.push(ga[i]); // teleports/respawns stay hard cuts
+ const range=[];for(let q=0;q<=cuts.length;q++)range.push([q?left(ga,cuts[q-1]):0,q<cuts.length?left(ga,cuts[q]):ga.length]);
+ const parts=range.map(([a,b])=>[ga.slice(a,b),...go.map(x=>x.slice(a,b))]);
+ const pos=[0,1,2].map(d=>want.map((w,i)=>{const s=parts[right(cuts,w)];return s[0].length?interp(w,s[0],s[d+1]):org[d][i]}));
+
+ // --- aim: every stored input holds the exact aim, numbered without gaps. localViewAngles is the newest
+ // input's aim; viewAngles adds view punch and shake, which is carried over separately ---
+ const input=k=>{let p=(C[k].a+13)*8;const lim=C[k].b*8,bit=()=>p<lim?(data[p>>>3]>>>(p++&7))&1:0,u32=()=>{let v=0;for(let i=0;i<32;i++)v|=bit()<<i;return v>>>0};
+  const num=bit()?u32():null;if(bit())u32();const b=new DataView(new ArrayBuffer(4)),a=[];
+  for(let i=0;i<3;i++){if(bit()){b.setUint32(0,u32());a.push(b.getFloat32(0))}else a.push(0)}return{num,a}};
+ const fresh=old.map((t,i)=>!i||t>old[i-1]),fo=pick(old,fresh),resample=a=>{const y=pick(unwrap(a),fresh);return now.map(x=>interp(x,fo,y))};
+ const cmd=U.map(input),num=cmd.map(c=>c.num),aim=[0,1,2].map(d=>cmd.map(c=>c.a[d])),last=P.map(k=>left(U,k)-1),m=U.length;
+ let exact=m>30&&num.every((v,i)=>v!==null&&(!i||v>num[i-1]));
+ if(exact){let ok=0,hit=0;last.forEach((l,i)=>{if(l>=0){ok++;if([0,1,2].every(d=>Math.abs(wrap(aim[d][l]-loc[d][i]))<.01))hit++}});exact=ok>0&&hit/ok>.95}
+ let nv,nl,place=new Map();
+ if(exact){
+  const turn=track(last.map(l=>num[Math.max(l,0)])),ut=U.map(k=>C[k].t);
+  // a slow game makes several inputs in one frame, all with the same aim. Keep one per frame, so a turn is a
+  // slope and not a staircase. Only runs as short as the hitches around them count as one frame
+  const runs=isNew=>{const len=new Array(m),fin=new Array(m).fill(false);for(let i=0;i<m;){let j=i+1;while(j<m&&!isNew(j))j++;for(let k=i;k<j;k++)len[k]=j-i;fin[j-1]=true;i=j}return[len,fin]};
+  const [tl]=runs(i=>ut[i]>ut[i-1]),busy=tl.map((l,i)=>Math.max(l,i<m-1?Math.max(ut[i+1]-ut[i],0):0));
+  const [al,fin]=runs(i=>[0,1,2].some(d=>Math.abs(wrap(aim[d][i]-aim[d][i-1]))>0));
+  const keep=fin.map((f,i)=>{if(f)return true;let h=1;for(let j=Math.max(0,i-33);j<=Math.min(m-1,i+33);j++)if(busy[j]>h)h=busy[j];return al[i]>(h>1?h+1:1)}),kn=pick(num,keep);
+  nl=aim.map(a=>{const y=pick(unwrap(a),keep);return turn.map(x=>interp(x,kn,y))});
+  nv=nl.map((l,d)=>{const s=resample(view[d].map((v,i)=>wrap(v-loc[d][i])));return l.map((x,i)=>x+s[i])});
+  // inputs go one per tick on the same count
+  const first=turn.map((t,i)=>!i||t>turn[i-1]),s=pick(turn,first),f=pick(now,first),z=s.length-1;
+  U.forEach((k,i)=>{if(k>P[0])place.set(k,round(interp(num[i],s,f)+Math.max(0,num[i]-s[z])-Math.max(0,s[0]-num[i])))});
+ }else{notes.push('Inputs could not be matched to aim, so both keep their recorded timing.');nv=view.map(resample);nl=loc.map(resample)}
+
+ // --- write order: packets and console commands keep theirs; each input goes to its own tick, but always
+ // before a packet that acknowledges it ---
+ const out=new Uint8Array(C[C.length-1].b+5),Z=new DataView(out.buffer);out.set(data.subarray(0,C[P[0]].a));
+ let w=C[P[0]].a,tick=now[0],shift=now[0]-old[0],q=0,pi=0;
+ const wait=U.map((k,i)=>[place.get(k),num[i],k]).filter(x=>x[0]!==undefined); 
+ const emit=(k,v)=>{tick=Math.min(Math.max(tick,v),HI);out.set(data.subarray(C[k].a,C[k].b),w);Z.setInt32(w+1,tick,true);const r=w;w+=C[k].b-C[k].a;return r};
+ for(let k=P[0];k<C.length;k++){
+  if(place.has(k))continue;
+  let v,a=-1,i=-1;
+  if(P[pi]===k){i=pi++;v=now[i];shift=v-old[i];a=ack[i]}else{v=C[k].t+shift;if(pi<n)v=Math.min(v,now[pi])}
+  while(q<wait.length&&(wait[q][0]<Math.min(v,HI)||wait[q][1]<=a)){emit(wait[q][2],Math.min(wait[q][0],v));q++}
+  const r=emit(k,v);
+  if(i>=0)for(let d=0;d<3;d++){Z.setFloat32(r+9+4*d,pos[d][i],true);Z.setFloat32(r+21+4*d,wrap(nv[d][i]),true);Z.setFloat32(r+33+4*d,wrap(nl[d][i]),true)}}
+ for(;q<wait.length;q++)emit(wait[q][2],wait[q][0]);
+ out[w]=7;Z.setInt32(w+1,HI+1,true);
+
+ const even=a=>{const mean=(now[n-1]-now[0])/(n-1);let c=0;for(let i=1;i<n;i++)if(Math.abs(a[i]-a[i-1]-mean)<.9)c++;return Math.round(100*c/(n-1))+'%'};
+ notes.unshift(`Evenly spaced updates: ${even(old)} before, ${even(now)} after.`);
+ const gap=[];for(let i=1;i<n;i++)if(now[i]-now[i-1]>10)gap.push(`${now[i-1]}-${now[i]}`);
+ if(gap.length)notes.push('Nothing was recorded between these ticks, so movement there is estimated: '+gap.slice(0,10).join(', ')+(gap.length>10?' and others':'')+'.');
+ return{out:out.subarray(0,w+5),notes};
+}
+</script>
+<script>
+{const $=i=>document.getElementById(i),drop=$('drop'),file=$('file');let queue=Promise.resolve();
+const line=(box,text,tag='p')=>{const e=document.createElement(tag);e.textContent=text;box.append(e);return e};
+async function fix(f,lo,hi,box,status){
+ try{
+  status.textContent='Repairing… this can take a few seconds.';
+  const data=new Uint8Array(await f.arrayBuffer());await new Promise(r=>setTimeout(r,60)); // let the message appear first
+  const r=repairDemo(data,lo,hi),a=document.createElement('a'),name=f.name.replace(/\.dem$/i,'')+'_repaired.dem';
+  a.className='save';a.download=name;a.href=URL.createObjectURL(new Blob([r.out],{type:'application/octet-stream'}));a.textContent='Save '+name;
+  status.textContent='Done.';box.append(a);r.notes.forEach(t=>line(box,t));
+ }catch(e){box.classList.add('bad');status.textContent=e instanceof RangeError?'This demo is too big for the browser to handle. Close other tabs and try again.':e.message}}
+function add(files){
+ const num=(i,d)=>$(i).value===''?d:Math.max(0,Math.floor(+$(i).value)),lo=num('lo',0),hi=num('hi',2**31-2);
+ for(const f of files){const box=document.createElement('div');box.className='job';$('jobs').prepend(box);line(box,f.name,'strong');const s=line(box,'Waiting…');queue=queue.then(()=>fix(f,lo,hi,box,s))}}
+file.onchange=()=>{add([...file.files]);file.value=''};
+for(const t of['dragenter','dragover'])addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)drop.classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');add([...e.dataTransfer.files])});}
+</script>
+<script>for(const b of document.querySelectorAll('.code button'))b.onclick=async()=>{const p=b.nextElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(p);b.textContent='Selected: press Ctrl+C'}setTimeout(()=>b.textContent='Copy',2000)}</script>
+</body></html>
