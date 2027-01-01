@@ -120,7 +120,8 @@ Differences in the file format itself:
   same fault you need a POV demo from that exact build. Without a match the page says it cannot be fixed.
 
 [Tf2DemoSalvage](https://github.com/PinKushin/Tf2DemoSalvage) (MIT) has good notes on the oldest formats and sample demos
-recorded with old versions of the game.
+recorded with old versions of the game. Download the demos from [archive.org](https://archive.org/details/tf2-demo-salvage-demos), not from
+GitHub: the GitHub copies have a monthly download limit that the project's own tests also use.
 
 ## The date and the map warning
 

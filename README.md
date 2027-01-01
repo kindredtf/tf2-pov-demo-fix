@@ -196,6 +196,7 @@ Everything here was tested in December 2026 on 64-bit TF2 with HLAE 2.194.0: [gi
 
 - Stutter repair by kindredtf.
 - Old demo support, command removal and the new page by [Thespikedballofdoom](https://github.com/Thespikedballofdoom).
+- 13 of the tested demos by PinKushin, from the [Tf2DemoSalvage collection](https://archive.org/details/tf2-demo-salvage-demos).
 - [HANDOFF.md](HANDOFF.md) explains the code, and what to do if a TF2 update breaks old demos again.
 
 ## License
