@@ -55,7 +55,7 @@ Only want the stutter repair? The [smaller fixer](https://kindredtf.github.io/tf
 - **Dropping a demo does nothing:** use the "Choose demos" button instead. If that fails too, update your browser.
 - **Stutter says "SourceTV":** only POV demos can have their stutter repaired. See the note near the end.
 - **Stutter says "Left alone":** the repair would have made that demo worse, so its timing was kept.
-- **"The server clock restarts or jumps":** enter start and end ticks to repair the parts before and after that point separately.
+- **"The server clock restarts or jumps":** if the match was paused, get the newest version of the fixer, which handles pauses. Otherwise, enter start and end ticks to repair the parts before and after that point separately.
 - **"Bad inline model number" in TF2:** Valve has changed the map since the demo was recorded, so you need the old version. The fixer's page explains how to get it.
 - **The map is missing:** put its `.bsp` file in `tf\download\maps`.
 - **Your settings or models go odd during playback:** tick "Remove recorded commands" and save the demo again.
@@ -97,6 +97,7 @@ These are changes to the stutter repair:
 - **Respawns on time.** In one demo, the last version showed some respawns one update late.
 - **Smoother turning.** Each stored input holds your exact aim, so the script now places your aim by input number. On one demo, the largest sudden change in turning speed fell from 26° to 10° per frame.
 - **Smoother first-person arms.** Inputs now land one per tick 97–100% of the time in the four demos we tested. The last version managed as little as 32%.
+- **Paused matches.** The server clock stops during a pause while the demo keeps recording. The pause is kept at its full length, and everything before and after it is repaired.
 - **Damaged demos.** A corrupt server clock value is ignored. If the clock restarts, the script stops and tells you where, instead of making a broken demo.
 - **Missing movement.** It tells you where nothing was recorded, because movement there is only an estimate.
 - **Faster.** A 38-minute demo takes about half a second to repair in the browser.

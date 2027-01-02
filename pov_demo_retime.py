@@ -9,7 +9,7 @@
       begins at the start of the match, is repaired from START_TICK, and ends at END_TICK.
       --raw trims without repairing, for a before/after comparison.
 
-Updated 30 December 2026. For demo protocol 3, network protocol 24, 66.67 tick."""
+Updated 2 January 2027. For demo protocol 3, network protocol 24, 66.67 tick."""
 import sys,struct,pathlib
 args=[a for a in sys.argv[1:] if a!='--raw'];raw='--raw' in sys.argv
 if len(args)<2 and sys.stdin and sys.stdin.isatty(): # keep the window open if the demo was dropped onto the script
@@ -75,8 +75,20 @@ if not raw:
  bad=[j for j in range(1,len(st)-1) if st[j-1][1]<=st[j+1][1] and not st[j-1][1]<=st[j][1]<=st[j+1][1]]
  if bad:print('note: ignored',len(bad),'corrupt server clock value(s)');st=[x for j,x in enumerate(st) if j not in set(bad)]
  si,sv=np.array(st).T
- jump=np.diff(sv)-np.diff(old[si]);j=np.flatnonzero((np.diff(sv)<0)|(abs(jump)>300))
+ jump=np.diff(sv)-np.diff(old[si]);halt=(np.diff(sv)>=0)&(jump<-100);j=np.flatnonzero((np.diff(sv)<0)|(jump>300))
  if len(j):sys.exit(f'The server clock restarts or jumps at about tick {old[si[j[0]+1]]}. Repair the parts before and after it separately.')
+ # --- paused match: the server clock stands still while the recording runs on. Give the clock the recording's own
+ # time during the pause, and move everything after it up by the length of the pause ---
+ pauses=[]
+ if halt.any():
+  edge=[0,*(np.flatnonzero(halt)+1).tolist(),len(si)];lead=lambda a,b:np.median(sv[a:b]-old[si[a:b]]);add=0;whole=[]
+  for q,(a,b) in enumerate(zip(edge,edge[1:])):
+   if q:
+    was=lead(max(edge[q-1],a-200),a)+add;long=int(np.round(was-add-lead(a,min(b,a+200))));low=sv[a-1]+add;add+=long
+    whole+=[(i,int(min(max(np.round(old[i]+was),low),sv[a]+add))) for i in range(si[a-1]+1,si[a])]
+    pauses.append((si[a-1],si[a]));print(f'note: the match was paused for {long*.015:.0f} seconds at about tick {old[si[a-1]]}; the pause is kept')
+   whole+=[(i,v+add) for i,v in zip(si[a:b].tolist(),sv[a:b].tolist())]
+  si,sv=np.array(whole).T
  srv=np.round(np.interp(np.arange(len(P)),si,sv)).astype(int)
  off=int(np.median(srv-old));floor=max([c[1] for c in C[sync+1:P[0]]],default=0) # never earlier than what precedes the range
  new=np.maximum(np.maximum.accumulate(srv-off),floor)
@@ -149,7 +161,7 @@ if not raw:
  if place:
   a=np.array([C[k][1] for k in U if k in place]);print(f'inputs {len(a)}, one per tick: {np.mean(np.diff(a)==1):.0%} before, {np.mean(np.diff(it(out))==1):.0%} after')
  print('teleports kept',len(cuts))
- gap=[(int(new[i]),int(new[i+1])) for i in np.flatnonzero(np.diff(new)>10)]
+ gap=[(int(new[i]),int(new[i+1])) for i in np.flatnonzero(np.diff(new)>10) if not any(a<=i<b for a,b in pauses)]
  if gap:print('note: nothing was recorded between these ticks, so movement there is estimated:',', '.join(f'{a}-{b}' for a,b in gap[:10]))
 with dst.open('wb') as f:
  f.write(data[:1072])

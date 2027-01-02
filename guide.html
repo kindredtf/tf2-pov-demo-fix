@@ -55,7 +55,7 @@ py pov_demo_retime.py input.dem output.dem 115000 117500</code></pre></div>
 <p>These were added by <a href="https://github.com/kindredtf/tf2-pov-demo-fix/pull/1">Thespikedballofdoom</a>.</p>
 <h3>Update, 30 December 2026</h3>
 <p>These are changes to the stutter repair:</p>
-<ul><li><strong>Nothing to install.</strong> The repair became a web page. Its result matched the Python script's on all 13 POV demos we tried.</li><li><strong>Respawns on time.</strong> In one demo, the last version showed some respawns one update late.</li><li><strong>Smoother turning.</strong> Each stored input holds your exact aim, so the script now places your aim by input number. On one demo, the largest sudden change in turning speed fell from 26° to 10° per frame.</li><li><strong>Smoother first-person arms.</strong> Inputs now land one per tick 97–100% of the time in the four demos we tested. The last version managed as little as 32%.</li><li><strong>Damaged demos.</strong> A corrupt server clock value is ignored. If the clock restarts, the script stops and tells you where, instead of making a broken demo.</li><li><strong>Missing movement.</strong> It tells you where nothing was recorded, because movement there is only an estimate.</li><li><strong>Faster.</strong> A 38-minute demo takes about half a second to repair in the browser.</li></ul>
+<ul><li><strong>Nothing to install.</strong> The repair became a web page. Its result matched the Python script's on all 13 POV demos we tried.</li><li><strong>Respawns on time.</strong> In one demo, the last version showed some respawns one update late.</li><li><strong>Smoother turning.</strong> Each stored input holds your exact aim, so the script now places your aim by input number. On one demo, the largest sudden change in turning speed fell from 26° to 10° per frame.</li><li><strong>Smoother first-person arms.</strong> Inputs now land one per tick 97–100% of the time in the four demos we tested. The last version managed as little as 32%.</li><li><strong>Paused matches.</strong> The server clock stops during a pause while the demo keeps recording. The pause is kept at its full length, and everything before and after it is repaired.</li><li><strong>Damaged demos.</strong> A corrupt server clock value is ignored. If the clock restarts, the script stops and tells you where, instead of making a broken demo.</li><li><strong>Missing movement.</strong> It tells you where nothing was recorded, because movement there is only an estimate.</li><li><strong>Faster.</strong> A 38-minute demo takes about half a second to repair in the browser.</li></ul>
 <p>If you repaired a demo with a version from before 30 December, repair the original demo again, not the repaired copy.</p>
 <h2>What the stutter repair changed in our test</h2>
 <table><thead><tr><th>20 seconds at 60 fps, first demo</th><th>Original</th><th>Repaired</th></tr></thead><tbody><tr><td>Stalls</td><td>142</td><td>0</td></tr><tr><td>Sudden forward jumps</td><td>208</td><td>0</td></tr><tr><td>Game time between frames</td><td>1.6–31.7 ms</td><td>16.5–16.7 ms</td></tr><tr><td>Vertical jolts</td><td>57</td><td>22</td></tr></tbody></table>
@@ -135,7 +135,18 @@ function repairDemo(data,LO=0,HI=2**31-2){
  if(st.length<n/2)fail('The server clock in this demo could not be read, so it cannot be repaired.');
  const bad=st.map((s,j)=>j>0&&j<st.length-1&&st[j-1][1]<=st[j+1][1]&&!(st[j-1][1]<=s[1]&&s[1]<=st[j+1][1])),nb=bad.filter(Boolean).length;
  if(nb){notes.push(`Ignored ${nb} damaged server clock value(s).`);st=st.filter((_,j)=>!bad[j])}
- for(let j=1;j<st.length;j++){const d=st[j][1]-st[j-1][1];if(d<0||Math.abs(d-(old[st[j][0]]-old[st[j-1][0]]))>300)fail(`The server clock restarts or jumps at about tick ${old[st[j][0]]}. Repair the parts before and after it separately.`)}
+ const halts=[]; // places where the clock fell behind the recording: a paused match
+ for(let j=1;j<st.length;j++){const d=st[j][1]-st[j-1][1],lag=old[st[j][0]]-old[st[j-1][0]]-d;if(d>=0&&lag>100)halts.push(j);else if(d<0||lag<-300)fail(`The server clock restarts or jumps at about tick ${old[st[j][0]]}. Repair the parts before and after it separately.`)}
+ // --- paused match: the server clock stands still while the recording runs on. Give the clock the recording's own
+ // time during the pause, and move everything after it up by the length of the pause ---
+ const pauses=[];
+ if(halts.length){const edge=[0,...halts,st.length],lead=(a,b)=>median(st.slice(a,b).map(s=>s[1]-old[s[0]])),whole=[];let add=0;
+  for(let q=0;q+1<edge.length;q++){const a=edge[q],b=edge[q+1];
+   if(q){const was=lead(Math.max(edge[q-1],a-200),a)+add,from=st[a-1],to=st[a],long=round(was-add-lead(a,Math.min(b,a+200))),low=from[1]+add;add+=long;
+    for(let i=from[0]+1;i<to[0];i++)whole.push([i,Math.min(Math.max(round(old[i]+was),low),to[1]+add)]);
+    pauses.push([from[0],to[0]]);notes.push(`The match was paused for ${Math.round(long*.015)} seconds at about tick ${old[from[0]]}. The pause is kept.`)}
+   for(let j=a;j<b;j++)whole.push([st[j][0],st[j][1]+add])}
+  st=whole}
  const si=st.map(s=>s[0]),sv=st.map(s=>s[1]),srv=old.map((_,i)=>round(interp(i,si,sv))),off=Math.trunc(median(srv.map((s,i)=>s-old[i])));
  let floor=0;if(P[0]>sync+1){floor=-Infinity;for(let k=sync+1;k<P[0];k++)floor=Math.max(floor,C[k].t)}
  const now=cummax(srv.map(s=>s-off)).map(x=>Math.max(x,floor));
@@ -195,7 +206,7 @@ function repairDemo(data,LO=0,HI=2**31-2){
 
  const even=a=>{const mean=(now[n-1]-now[0])/(n-1);let c=0;for(let i=1;i<n;i++)if(Math.abs(a[i]-a[i-1]-mean)<.9)c++;return Math.round(100*c/(n-1))+'%'};
  notes.unshift(`Evenly spaced updates: ${even(old)} before, ${even(now)} after.`);
- const gap=[];for(let i=1;i<n;i++)if(now[i]-now[i-1]>10)gap.push(`${now[i-1]}-${now[i]}`);
+ const gap=[];for(let i=1;i<n;i++)if(now[i]-now[i-1]>10&&!pauses.some(([a,b])=>i>a&&i<=b))gap.push(`${now[i-1]}-${now[i]}`);
  if(gap.length)notes.push('Nothing was recorded between these ticks, so movement there is estimated: '+gap.slice(0,10).join(', ')+(gap.length>10?' and others':'')+'.');
  return{out:out.subarray(0,w+5),notes};
 }

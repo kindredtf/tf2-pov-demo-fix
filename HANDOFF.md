@@ -333,6 +333,9 @@ Known gaps:
 
 - On one MGE demo the stutter fix made things worse by that count (371 hitches became 1139). When the count goes up by more
   than 10, `fixDemo` keeps the recorded timing and the page says "Left alone". Typing in the tick boxes overrides that.
+- A paused match is not a restart: the server clock stands still while the demo ticks run on, then continues from where it stopped.
+  Since 1.5 `fixStutter` spots this (the clock falls more than 100 ticks behind) and adds the length of the pause to every
+  later clock value. Checked on three demos with pauses of 11, 25 and 163 seconds, one of them played to the end in TF2.
 - The stutter fix stops if the server clock restarts mid-demo. The page says at which tick. Use the tick boxes to do each part.
 - Some demos lack a starting value for a weapon class and fail with `GetDynamicBaseline ... CTFRocketPack`. Not handled.
   None of the test demos had it.
